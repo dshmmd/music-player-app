@@ -1,16 +1,50 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
-void main() {
-  runApp(const MainApp());
+import 'data/session.dart';
+import 'screens/auth.dart';
+import 'screens/shell.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Session.instance.load();
+  runApp(const SoundifyApp());
 }
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+ThemeData buildTheme(Brightness brightness) {
+  final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF7C5CFF), brightness: brightness);
+  return ThemeData(
+    colorScheme: scheme,
+    scaffoldBackgroundColor: brightness == Brightness.dark ? const Color(0xFF0F0F14) : null,
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(52),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+  );
+}
+
+class SoundifyApp extends StatelessWidget {
+  const SoundifyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
+    return MaterialApp(
+      title: 'Soundify',
+      debugShowCheckedModeBanner: false,
+      // Persian locale gives right-to-left layout everywhere.
+      locale: const Locale('fa'),
+      supportedLocales: const [Locale('fa')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
+      themeMode: ThemeMode.dark,
+      home: Session.instance.isLoggedIn ? const HomeShell() : const LoginScreen(),
     );
   }
 }
