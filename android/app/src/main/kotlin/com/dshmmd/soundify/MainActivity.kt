@@ -1,5 +1,7 @@
 package com.dshmmd.soundify
 
-import io.flutter.embedding.android.FlutterActivity
+import com.ryanheise.audioservice.AudioServiceActivity
 
-class MainActivity : FlutterActivity()
+// AudioServiceActivity keeps the Flutter engine shared with the background
+// audio service, so playback survives leaving the app.
+class MainActivity : AudioServiceActivity()

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 
 import 'data/api.dart';
 import 'data/models.dart';
@@ -37,7 +38,15 @@ class Player {
           // The server answers range requests fast but throttles plain GETs,
           // so always ask for a range (ExoPlayer omits it at position 0).
           headers: const {'Range': 'bytes=0-'},
-          tag: t,
+          // Shown in the media notification and on the lock screen.
+          tag: MediaItem(
+            id: t.id,
+            title: t.title,
+            artist: t.artist,
+            album: t.album,
+            duration: Duration(seconds: t.duration),
+            artUri: t.coverUrl.isEmpty ? null : Uri.parse(t.coverUrl),
+          ),
         ),
     ], initialIndex: index);
     audio.play();
