@@ -4,6 +4,8 @@ import '../data/api.dart';
 import '../widgets.dart';
 import 'shell.dart';
 
+part 'reset_password.dart';
+
 final _api = Api.instance;
 
 void _goHome(BuildContext context) =>
@@ -115,6 +117,10 @@ class _LoginScreenState extends State<LoginScreen> {
         _emailField(_email),
         _passwordField(_password),
         BusyButton(label: 'ورود', onPressed: _login),
+        TextButton(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ForgotPasswordScreen())),
+          child: const Text('رمز عبور را فراموش کرده‌ام'),
+        ),
         OutlinedButton(
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RegisterScreen())),
           child: const Text('حساب ندارید؟ ثبت‌نام کنید'),
