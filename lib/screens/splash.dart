@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../biometric.dart';
 import '../data/session.dart';
 import '../data/settings.dart';
 import 'auth.dart';
+import 'lock.dart';
 import 'onboarding.dart';
 import 'shell.dart';
 
@@ -48,6 +50,8 @@ class _SplashScreenState extends State<SplashScreen> {
       next = const OnboardingScreen();
     } else if (!Session.instance.isLoggedIn) {
       next = const LoginScreen();
+    } else if (await Biometric.enabled) {
+      next = const LockScreen();
     } else {
       next = const HomeShell();
     }

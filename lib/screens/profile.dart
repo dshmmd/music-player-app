@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../biometric.dart';
 import '../data/api.dart';
 import '../data/models.dart';
 import '../data/settings.dart';
 import '../track_widgets.dart';
+import '../widgets.dart';
 import 'logs.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -15,6 +17,26 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   late Future<User> _me = Api.instance.me();
+  bool _biometric = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Biometric.enabled.then((v) {
+      if (mounted) setState(() => _biometric = v);
+    });
+  }
+
+  Future<void> _toggleBiometric(bool on) async {
+    if (on && !await Biometric.available) {
+      if (mounted) showMessage(context, 'حسگر بیومتریک فعالی روی این دستگاه پیدا نشد');
+      return;
+    }
+    // Confirm it's really the owner before turning it on or off.
+    if (!await Biometric.authenticate('برای تغییر ورود بیومتریک هویت خود را تأیید کنید')) return;
+    await Biometric.setEnabled(on);
+    setState(() => _biometric = on);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +68,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
             ),
+          ),
+          const _Section('امنیت'),
+          SwitchListTile(
+            secondary: const Icon(Icons.fingerprint),
+            title: const Text('ورود با اثر انگشت'),
+            subtitle: const Text('هنگام باز کردن برنامه هویت شما بررسی می‌شود'),
+            value: _biometric,
+            onChanged: _toggleBiometric,
           ),
           const _Section('تنظیمات'),
           ListenableBuilder(
