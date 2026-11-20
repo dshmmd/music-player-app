@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import 'models.dart';
+import 'net_log.dart';
 import 'session.dart';
 
 const baseUrl = 'https://soundify.easyfound.ir/api/v1';
@@ -29,7 +30,9 @@ const _messages = {
 
 class Api {
   Api._() {
-    dio.interceptors.add(_AuthInterceptor(this));
+    // Logger first, so it also records the 401 that triggers a refresh.
+    dio.interceptors.addAll([NetLogInterceptor(), _AuthInterceptor(this)]);
+    plain.interceptors.add(NetLogInterceptor());
   }
   static final instance = Api._();
 
