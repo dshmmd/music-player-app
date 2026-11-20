@@ -114,6 +114,8 @@ class Api {
   Future<List<Track>> tracks({String? q, String? ordering, int pageSize = 50}) => _call(() async {
     final r = await dio.get(
       '/tracks',
+      // An uncached search makes the server fetch from its upstream catalog, which can take a while.
+      options: Options(receiveTimeout: const Duration(seconds: 90)),
       queryParameters: {if (q != null && q.isNotEmpty) 'q': q, 'ordering': ?ordering, 'page_size': pageSize},
     );
     return [for (final t in r.data['results']) Track.fromJson(t)];

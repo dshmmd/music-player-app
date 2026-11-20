@@ -1,26 +1,49 @@
 import 'package:flutter/material.dart';
 
 import '../data/api.dart';
-import 'auth.dart';
+import 'home.dart';
+import 'search.dart';
 
-class HomeShell extends StatelessWidget {
+class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int _tab = 0;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Soundify')),
-      body: Center(
-        child: TextButton(
-          onPressed: () async {
-            await Api.instance.logout();
-            if (context.mounted) {
-              Navigator.of(context)
-                  .pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const LoginScreen()), (_) => false);
-            }
-          },
-          child: const Text('خروج از حساب'),
-        ),
+      body: IndexedStack(
+        index: _tab,
+        children: [
+          const HomeScreen(),
+          const SearchScreen(),
+          Center(
+            child: TextButton(onPressed: Api.instance.logout, child: const Text('خروج از حساب')),
+          ),
+        ],
+      ),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          NavigationBar(
+            selectedIndex: _tab,
+            onDestinationSelected: (i) => setState(() => _tab = i),
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'خانه'),
+              NavigationDestination(icon: Icon(Icons.search), label: 'جستجو'),
+              NavigationDestination(
+                icon: Icon(Icons.person_outline),
+                selectedIcon: Icon(Icons.person),
+                label: 'پروفایل',
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
