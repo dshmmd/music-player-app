@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/api.dart';
 import '../data/models.dart';
 import '../track_widgets.dart';
+import 'library.dart';
 
 const _categories = {
   '-created_at': 'تازه‌ترین‌ها',
@@ -84,7 +85,8 @@ class _HomeScreenState extends State<HomeScreen> {
               future: _tracks,
               onRetry: _reload,
               isEmpty: (l) => l.isEmpty,
-              builder: (context, tracks) => Column(children: [for (final t in tracks) TrackTile(t)]),
+              builder: (context, tracks) =>
+                  Column(children: [for (final t in tracks) TrackTile(t, trailing: TrackActions(t))]),
             ),
           ],
         ),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/api.dart';
 import '../data/models.dart';
 import '../track_widgets.dart';
+import 'library.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -54,8 +55,10 @@ class _SearchScreenState extends State<SearchScreen> {
               onRetry: () => _search(_query),
               isEmpty: (l) => l.isEmpty,
               emptyText: 'نتیجه‌ای برای «$_query» پیدا نشد',
-              builder: (context, tracks) =>
-                  ListView.builder(itemCount: tracks.length, itemBuilder: (context, i) => TrackTile(tracks[i])),
+              builder: (context, tracks) => ListView.builder(
+                itemCount: tracks.length,
+                itemBuilder: (context, i) => TrackTile(tracks[i], trailing: TrackActions(tracks[i])),
+              ),
             ),
     );
   }

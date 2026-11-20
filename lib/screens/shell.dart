@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/api.dart';
 import 'home.dart';
+import 'library.dart';
 import 'search.dart';
 
 class HomeShell extends StatefulWidget {
@@ -22,6 +23,7 @@ class _HomeShellState extends State<HomeShell> {
         children: [
           const HomeScreen(),
           const SearchScreen(),
+          const LibraryScreen(),
           Center(
             child: TextButton(onPressed: Api.instance.logout, child: const Text('خروج از حساب')),
           ),
@@ -36,6 +38,11 @@ class _HomeShellState extends State<HomeShell> {
             destinations: const [
               NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'خانه'),
               NavigationDestination(icon: Icon(Icons.search), label: 'جستجو'),
+              NavigationDestination(
+                icon: Icon(Icons.library_music_outlined),
+                selectedIcon: Icon(Icons.library_music),
+                label: 'کتابخانه',
+              ),
               NavigationDestination(
                 icon: Icon(Icons.person_outline),
                 selectedIcon: Icon(Icons.person),
