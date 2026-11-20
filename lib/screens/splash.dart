@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../biometric.dart';
 import '../data/session.dart';
 import '../data/settings.dart';
+import '../device_check.dart';
 import 'auth.dart';
 import 'lock.dart';
 import 'onboarding.dart';
@@ -44,6 +45,7 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _start() async {
+    final device = checkDevice();
     await Future.delayed(const Duration(milliseconds: 1200));
     final Widget next;
     if (!Settings.instance.onboardingSeen) {
@@ -63,6 +65,21 @@ class _SplashScreenState extends State<SplashScreen> {
         transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
       ),
     );
+    final status = await device;
+    if (!status.secure && navigator.mounted) {
+      showDialog(
+        context: navigator.context,
+        builder: (context) => AlertDialog(
+          icon: const Icon(Icons.gpp_maybe_outlined, size: 40),
+          title: const Text('هشدار امنیتی'),
+          content: Text(
+            '${status.rooted ? 'دستگاه شما روت شده است' : 'برنامه روی شبیه‌ساز اجرا شده است'}؛ '
+            'امنیت اطلاعات حساب روی این دستگاه تضمین نمی‌شود.',
+          ),
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('متوجه شدم'))],
+        ),
+      );
+    }
   }
 
   @override

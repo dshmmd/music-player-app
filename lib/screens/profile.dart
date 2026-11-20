@@ -4,6 +4,7 @@ import '../biometric.dart';
 import '../data/api.dart';
 import '../data/models.dart';
 import '../data/settings.dart';
+import '../device_check.dart';
 import '../track_widgets.dart';
 import '../widgets.dart';
 import 'logs.dart';
@@ -17,6 +18,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   late Future<User> _me = Api.instance.me();
+  final _device = checkDevice();
   bool _biometric = false;
 
   @override
@@ -76,6 +78,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
             subtitle: const Text('هنگام باز کردن برنامه هویت شما بررسی می‌شود'),
             value: _biometric,
             onChanged: _toggleBiometric,
+          ),
+          FutureBuilder<DeviceStatus>(
+            future: _device,
+            builder: (context, s) {
+              final d = s.data;
+              return ListTile(
+                leading: Icon(
+                  d == null ? Icons.shield_outlined : (d.secure ? Icons.verified_user : Icons.gpp_bad),
+                  color: d == null ? null : (d.secure ? Colors.green : scheme.error),
+                ),
+                title: const Text('وضعیت امنیتی دستگاه'),
+                subtitle: Text(
+                  d == null
+                      ? 'در حال بررسی…'
+                      : [
+                          d.rooted ? 'روت شده ⚠️' : 'روت نشده ✓',
+                          d.emulator ? 'شبیه‌ساز ⚠️' : 'دستگاه واقعی ✓',
+                        ].join('  •  '),
+                ),
+              );
+            },
           ),
           const _Section('تنظیمات'),
           ListenableBuilder(
