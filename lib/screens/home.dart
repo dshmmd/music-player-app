@@ -5,6 +5,7 @@ import '../data/models.dart';
 import '../player.dart';
 import '../track_widgets.dart';
 import 'library.dart';
+import 'logs.dart';
 
 const _categories = {
   '-created_at': 'تازه‌ترین‌ها',
@@ -37,6 +38,13 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Soundify', style: TextStyle(fontWeight: FontWeight.w800)),
+        actions: [
+          IconButton(
+            tooltip: 'گزارش ارتباط با سرور',
+            icon: const Icon(Icons.receipt_long_outlined),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LogsScreen())),
+          ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: () async => _reload(),

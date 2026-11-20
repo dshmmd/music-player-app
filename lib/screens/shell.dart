@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../data/api.dart';
+import '../data/favorites.dart';
 import '../player.dart';
 import 'home.dart';
 import 'library.dart';
+import 'profile.dart';
 import 'search.dart';
 
 class HomeShell extends StatefulWidget {
@@ -17,19 +18,15 @@ class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
 
   @override
+  void initState() {
+    super.initState();
+    Favorites.instance.reload(); // fresh per login
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _tab,
-        children: [
-          const HomeScreen(),
-          const SearchScreen(),
-          const LibraryScreen(),
-          Center(
-            child: TextButton(onPressed: Api.instance.logout, child: const Text('خروج از حساب')),
-          ),
-        ],
-      ),
+      body: IndexedStack(index: _tab, children: const [HomeScreen(), SearchScreen(), LibraryScreen(), ProfileScreen()]),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

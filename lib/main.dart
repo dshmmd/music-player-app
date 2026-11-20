@@ -3,8 +3,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
 import 'data/session.dart';
+import 'data/settings.dart';
+import 'player.dart';
 import 'screens/auth.dart';
 import 'screens/shell.dart';
+
+final navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,7 +17,14 @@ Future<void> main() async {
     androidNotificationChannelName: 'پخش موسیقی',
     androidNotificationOngoing: true,
   );
+  await Settings.instance.load();
   await Session.instance.load();
+  // Logout or a rejected refresh token always lands back on the login page.
+  Session.instance.addListener(() {
+    if (Session.instance.isLoggedIn) return;
+    Player.instance.stop();
+    navigatorKey.currentState?.pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const LoginScreen()), (_) => false);
+  });
   runApp(const SoundifyApp());
 }
 
@@ -40,17 +51,21 @@ class SoundifyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Soundify',
-      debugShowCheckedModeBanner: false,
-      // Persian locale gives right-to-left layout everywhere.
-      locale: const Locale('fa'),
-      supportedLocales: const [Locale('fa')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
-      themeMode: ThemeMode.dark,
-      home: Session.instance.isLoggedIn ? const HomeShell() : const LoginScreen(),
+    return ListenableBuilder(
+      listenable: Settings.instance,
+      builder: (context, _) => MaterialApp(
+        title: 'Soundify',
+        debugShowCheckedModeBanner: false,
+        navigatorKey: navigatorKey,
+        // Persian locale gives right-to-left layout everywhere.
+        locale: const Locale('fa'),
+        supportedLocales: const [Locale('fa')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        theme: buildTheme(Brightness.light),
+        darkTheme: buildTheme(Brightness.dark),
+        themeMode: Settings.instance.themeMode,
+        home: Session.instance.isLoggedIn ? const HomeShell() : const LoginScreen(),
+      ),
     );
   }
 }
