@@ -126,6 +126,16 @@ class Api {
     return [for (final t in r.data['results']) Track.fromJson(t)];
   });
 
+  /// Asks for the first 2 bytes of a track so the network log shows the
+  /// server's 206 Partial Content answer (the audio itself is streamed by
+  /// just_audio, which uses the same Range requests).
+  Future<void> probeStream(Track t) => dio
+      .get(
+        t.streamUrl,
+        options: Options(headers: {'Range': 'bytes=0-1'}, responseType: ResponseType.bytes),
+      )
+      .then((_) {}, onError: (_) {});
+
   // ---- Favorites ----
   Future<List<Track>> favorites() => _call(() async {
     final r = await dio.get('/favorites', queryParameters: {'page_size': 50});

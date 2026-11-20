@@ -13,6 +13,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_secure_storage: ^11.2.0
+  just_audio: ^0.10.6
 dev_dependencies:
   flutter_test:
     sdk: flutter

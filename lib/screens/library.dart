@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/favorites.dart';
 import '../data/models.dart';
+import '../player.dart';
 import '../track_widgets.dart';
 import '../widgets.dart';
 import 'playlist.dart';
@@ -47,7 +48,11 @@ class _FavoritesTab extends StatelessWidget {
           onRefresh: favs.load,
           child: ListView.builder(
             itemCount: favs.tracks.length,
-            itemBuilder: (context, i) => TrackTile(favs.tracks[i], trailing: FavoriteButton(favs.tracks[i])),
+            itemBuilder: (context, i) => TrackTile(
+              favs.tracks[i],
+              trailing: FavoriteButton(favs.tracks[i]),
+              onTap: () => playTracks(context, favs.tracks, i),
+            ),
           ),
         ),
       ),

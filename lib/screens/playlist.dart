@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/api.dart';
 import '../data/models.dart';
+import '../player.dart';
 import '../track_widgets.dart';
 import '../widgets.dart';
 
@@ -200,6 +201,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
       builder: (context, s) {
         final p = s.data;
         return Scaffold(
+          bottomNavigationBar: const MiniPlayer(),
           appBar: AppBar(
             title: Text(p?.name ?? ''),
             actions: [
@@ -217,9 +219,10 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
             builder: (context, p) => ListView(
               children: [
                 if (p.description.isNotEmpty) Padding(padding: const EdgeInsets.all(16), child: Text(p.description)),
-                for (final t in p.tracks)
+                for (final (i, t) in p.tracks.indexed)
                   TrackTile(
                     t,
+                    onTap: () => playTracks(context, p.tracks, i),
                     trailing: IconButton(
                       tooltip: 'حذف از پلی‌لیست',
                       icon: const Icon(Icons.remove_circle_outline),

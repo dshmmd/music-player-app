@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/api.dart';
 import '../data/models.dart';
+import '../player.dart';
 import '../track_widgets.dart';
 import 'library.dart';
 
@@ -56,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: tracks.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (context, i) => _FeaturedCard(tracks[i], () {}),
+                  itemBuilder: (context, i) => _FeaturedCard(tracks[i], () => playTracks(context, tracks, i)),
                 ),
               ),
             ),
@@ -85,8 +86,12 @@ class _HomeScreenState extends State<HomeScreen> {
               future: _tracks,
               onRetry: _reload,
               isEmpty: (l) => l.isEmpty,
-              builder: (context, tracks) =>
-                  Column(children: [for (final t in tracks) TrackTile(t, trailing: TrackActions(t))]),
+              builder: (context, tracks) => Column(
+                children: [
+                  for (final (i, t) in tracks.indexed)
+                    TrackTile(t, trailing: TrackActions(t), onTap: () => playTracks(context, tracks, i)),
+                ],
+              ),
             ),
           ],
         ),

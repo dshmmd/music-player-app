@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/api.dart';
 import '../data/models.dart';
+import '../player.dart';
 import '../track_widgets.dart';
 import 'library.dart';
 
@@ -57,7 +58,11 @@ class _SearchScreenState extends State<SearchScreen> {
               emptyText: 'نتیجه‌ای برای «$_query» پیدا نشد',
               builder: (context, tracks) => ListView.builder(
                 itemCount: tracks.length,
-                itemBuilder: (context, i) => TrackTile(tracks[i], trailing: TrackActions(tracks[i])),
+                itemBuilder: (context, i) => TrackTile(
+                  tracks[i],
+                  trailing: TrackActions(tracks[i]),
+                  onTap: () => playTracks(context, tracks, i),
+                ),
               ),
             ),
     );
