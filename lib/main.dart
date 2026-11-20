@@ -6,7 +6,7 @@ import 'data/session.dart';
 import 'data/settings.dart';
 import 'player.dart';
 import 'screens/auth.dart';
-import 'screens/shell.dart';
+import 'screens/splash.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
@@ -64,7 +64,7 @@ class SoundifyApp extends StatelessWidget {
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
         themeMode: Settings.instance.themeMode,
-        home: Session.instance.isLoggedIn ? const HomeShell() : const LoginScreen(),
+        home: const SplashScreen(),
       ),
     );
   }
