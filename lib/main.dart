@@ -32,6 +32,7 @@ ThemeData buildTheme(Brightness brightness) {
   final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF7C5CFF), brightness: brightness);
   return ThemeData(
     colorScheme: scheme,
+    fontFamily: 'Vazirmatn',
     scaffoldBackgroundColor: brightness == Brightness.dark ? const Color(0xFF0F0F14) : null,
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
