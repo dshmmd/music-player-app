@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import '../player.dart';
 import '../track_widgets.dart';
+import '../widgets.dart';
 import 'library.dart';
 
 class PlayerScreen extends StatelessWidget {
@@ -60,14 +61,9 @@ class PlayerScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(track.title, style: text.titleLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
+                            OneLine(track.title, style: text.titleLarge),
                             const SizedBox(height: 4),
-                            Text(
-                              '${track.artist} • ${track.album}',
-                              style: text.bodyMedium,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                            OneLine('${track.artist} • ${track.album}', style: text.bodyMedium),
                           ],
                         ),
                       ),

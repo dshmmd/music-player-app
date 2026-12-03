@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'data/models.dart';
+import 'widgets.dart';
 
 class Cover extends StatelessWidget {
   const Cover(this.url, {super.key, this.size = 52, this.radius = 10});
@@ -35,8 +36,8 @@ class TrackTile extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       leading: Cover(track.coverUrl),
-      title: Text(track.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text('${track.artist} • ${track.album}', maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: OneLine(track.title),
+      subtitle: OneLine('${track.artist} • ${track.album}'),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

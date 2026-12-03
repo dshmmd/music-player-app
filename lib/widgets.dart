@@ -95,3 +95,25 @@ class _BusyButtonState extends State<BusyButton> {
     );
   }
 }
+
+/// One-line label that takes its direction from its own text, so English
+/// titles get the "…" at their end inside the RTL layout.
+class OneLine extends StatelessWidget {
+  const OneLine(this.text, {super.key, this.style});
+
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final persian = RegExp(r'^[^A-Za-z؀-ۿ]*[؀-ۿ]').hasMatch(text);
+    return Text(
+      text,
+      style: style,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textDirection: persian ? TextDirection.rtl : TextDirection.ltr,
+      textAlign: TextAlign.right,
+    );
+  }
+}

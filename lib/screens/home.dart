@@ -4,6 +4,7 @@ import '../data/api.dart';
 import '../data/models.dart';
 import '../player.dart';
 import '../track_widgets.dart';
+import '../widgets.dart';
 import 'library.dart';
 import 'logs.dart';
 
@@ -125,13 +126,8 @@ class _FeaturedCard extends StatelessWidget {
           children: [
             Cover(track.coverUrl, size: 150, radius: 16),
             const SizedBox(height: 8),
-            Text(track.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-            Text(
-              track.artist,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            OneLine(track.title),
+            OneLine(track.artist, style: Theme.of(context).textTheme.bodySmall),
           ],
         ),
       ),

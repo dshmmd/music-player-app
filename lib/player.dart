@@ -129,13 +129,8 @@ class MiniPlayer extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(track.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                            Text(
-                              track.artist,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
+                            OneLine(track.title),
+                            OneLine(track.artist, style: Theme.of(context).textTheme.bodySmall),
                           ],
                         ),
                       ),
