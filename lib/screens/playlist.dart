@@ -128,7 +128,7 @@ class _PlaylistsTabState extends State<PlaylistsTab> {
                   leading: CircleAvatar(child: const Icon(Icons.queue_music)),
                   title: Text(p.name),
                   subtitle: OneLine(p.description.isEmpty ? '${p.trackCount} آهنگ' : p.description),
-                  trailing: const Icon(Icons.chevron_left),
+                  trailing: const Icon(Icons.chevron_right),
                   onTap: () async {
                     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => PlaylistScreen(id: p.id)));
                     _reload();

@@ -114,7 +114,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             leading: const Icon(Icons.receipt_long_outlined),
             title: const Text('گزارش ارتباط با سرور'),
             subtitle: const Text('درخواست‌ها و پاسخ‌های رد و بدل شده با سرور'),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LogsScreen())),
           ),
           const Divider(),
