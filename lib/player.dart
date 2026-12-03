@@ -22,7 +22,8 @@ class Player {
   }
   static final instance = Player._();
 
-  final audio = AudioPlayer();
+  final equalizer = AndroidEqualizer();
+  late final audio = AudioPlayer(audioPipeline: AudioPipeline(androidAudioEffects: [equalizer]));
   final current = ValueNotifier<Track?>(null);
   List<Track> _queue = [];
 

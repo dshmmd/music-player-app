@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
 
 import '../data/models.dart';
 import '../player.dart';
@@ -24,6 +25,13 @@ class PlayerScreen extends StatelessWidget {
         ),
         title: const Text('در حال پخش'),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.tune_rounded),
+            tooltip: 'اکولایزر',
+            onPressed: () => showModalBottomSheet(context: context, builder: (_) => const _EqualizerSheet()),
+          ),
+        ],
       ),
       body: ValueListenableBuilder<Track?>(
         valueListenable: player.current,
@@ -211,3 +219,68 @@ class _EqualizerState extends State<Equalizer> with SingleTickerProviderStateMix
     );
   }
 }
+
+/// Real equalizer: one slider per band the device reports (Android only).
+class _EqualizerSheet extends StatelessWidget {
+  const _EqualizerSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final eq = Player.instance.equalizer;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            StreamBuilder<bool>(
+              stream: eq.enabledStream,
+              builder: (context, s) =>
+                  SwitchListTile(title: const Text('اکولایزر'), value: s.data ?? false, onChanged: eq.setEnabled),
+            ),
+            FutureBuilder<AndroidEqualizerParameters>(
+              future: eq.parameters,
+              builder: (context, s) {
+                final p = s.data;
+                if (p == null) return const Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator());
+                // Low to high frequencies, left to right, like any equalizer.
+                return Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Row(
+                    children: [
+                      for (final band in p.bands)
+                        Expanded(
+                          child: Column(
+                            children: [
+                              SizedBox(
+                                height: 180,
+                                child: RotatedBox(
+                                  quarterTurns: -1,
+                                  child: StreamBuilder<double>(
+                                    stream: band.gainStream,
+                                    builder: (context, g) => Slider(
+                                      min: p.minDecibels,
+                                      max: p.maxDecibels,
+                                      value: g.data ?? band.gain,
+                                      onChanged: band.setGain,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Text(_hz(band.centerFrequency), style: Theme.of(context).textTheme.labelSmall),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _hz(double f) => f >= 1000 ? '${(f / 1000).round()}k' : '${f.round()}';
