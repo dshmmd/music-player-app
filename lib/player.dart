@@ -3,6 +3,8 @@ import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
 import 'data/api.dart';
+import 'data/connection.dart';
+import 'data/downloads.dart';
 import 'data/models.dart';
 import 'screens/player_screen.dart';
 import 'track_widgets.dart';
@@ -19,6 +21,8 @@ class Player {
       current.value = _queue[i];
       Api.instance.probeStream(_queue[i]);
     });
+    // A stream that stops loading usually means the connection dropped.
+    audio.playbackEventStream.listen(null, onError: (_) => ServerConnection.instance.lost());
   }
   static final instance = Player._();
 
@@ -34,25 +38,30 @@ class Player {
 
   Future<void> playQueue(List<Track> tracks, int index) async {
     _queue = List.of(tracks);
-    await audio.setAudioSources([
-      for (final t in _queue)
-        AudioSource.uri(
-          Uri.parse(t.streamUrl),
-          // The server answers range requests fast but throttles plain GETs,
-          // so always ask for a range (ExoPlayer omits it at position 0).
-          headers: const {'Range': 'bytes=0-'},
-          // Shown in the media notification and on the lock screen.
-          tag: MediaItem(
-            id: t.id,
-            title: t.title,
-            artist: t.artist,
-            album: t.album,
-            duration: Duration(seconds: t.duration),
-            artUri: t.coverUrl.isEmpty ? null : Uri.parse(t.coverUrl),
-          ),
-        ),
-    ], initialIndex: index);
+    await audio.setAudioSources([for (final t in _queue) _source(t)], initialIndex: index);
     audio.play();
+  }
+
+  /// Downloaded songs play from the phone; the rest stream from the server.
+  AudioSource _source(Track t) {
+    // Shown in the media notification and on the lock screen.
+    final tag = MediaItem(
+      id: t.id,
+      title: t.title,
+      artist: t.artist,
+      album: t.album,
+      duration: Duration(seconds: t.duration),
+      artUri: t.coverUrl.isEmpty ? null : Uri.parse(t.coverUrl),
+    );
+    final downloads = Downloads.instance;
+    if (downloads.has(t)) return AudioSource.file(downloads.audioFile(t).path, tag: tag);
+    return AudioSource.uri(
+      Uri.parse(t.streamUrl),
+      // The server answers range requests fast but throttles plain GETs,
+      // so always ask for a range (ExoPlayer omits it at position 0).
+      headers: const {'Range': 'bytes=0-'},
+      tag: tag,
+    );
   }
 }
 

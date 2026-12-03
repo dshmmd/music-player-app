@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import 'connection.dart';
 import 'models.dart';
 import 'net_log.dart';
 import 'session.dart';
@@ -61,8 +62,10 @@ class Api {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.receiveTimeout:
       case DioExceptionType.sendTimeout:
+        ServerConnection.instance.lost();
         return ApiException('timeout', 'پاسخی از سرور دریافت نشد');
       case DioExceptionType.connectionError:
+        ServerConnection.instance.lost();
         return ApiException('offline', 'اتصال به اینترنت برقرار نیست');
       default:
         final data = e.response?.data;
@@ -129,6 +132,9 @@ class Api {
   /// Asks for the first 2 bytes of a track so the network log shows the
   /// server's 206 Partial Content answer (the audio itself is streamed by
   /// just_audio, which uses the same Range requests).
+  /// Smallest real request, used to check the server is reachable again.
+  Future<void> ping() => plain.get('/tracks/featured');
+
   Future<void> probeStream(Track t) => dio
       .get(
         t.streamUrl,

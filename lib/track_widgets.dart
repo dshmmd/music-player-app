@@ -93,13 +93,16 @@ class AsyncView<T> extends StatelessWidget {
           );
         }
         if (s.hasError) {
-          return MessageView(
-            icon: Icons.wifi_off_rounded,
-            text: '${s.error}',
-            action: FilledButton.tonalIcon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
-              label: const Text('تلاش مجدد'),
+          return RetryOnReconnect(
+            onReconnect: onRetry,
+            child: MessageView(
+              icon: Icons.wifi_off_rounded,
+              text: '${s.error}',
+              action: FilledButton.tonalIcon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh),
+                label: const Text('تلاش مجدد'),
+              ),
             ),
           );
         }

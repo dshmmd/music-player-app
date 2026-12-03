@@ -75,6 +75,7 @@ class PlayerScreen extends StatelessWidget {
                           ],
                         ),
                       ),
+                      DownloadButton(track),
                       FavoriteButton(track),
                     ],
                   ),

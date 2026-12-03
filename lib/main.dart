@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
+import 'data/connection.dart';
+import 'data/downloads.dart';
 import 'data/session.dart';
 import 'data/settings.dart';
 import 'player.dart';
 import 'screens/auth.dart';
 import 'screens/splash.dart';
+import 'widgets.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
@@ -19,6 +22,8 @@ Future<void> main() async {
   );
   await Settings.instance.load();
   await Session.instance.load();
+  await Downloads.instance.load();
+  ServerConnection.instance.start();
   // Logout or a rejected refresh token always lands back on the login page.
   Session.instance.addListener(() {
     if (Session.instance.isLoggedIn) return;
@@ -66,6 +71,8 @@ class SoundifyApp extends StatelessWidget {
         darkTheme: buildTheme(Brightness.dark),
         themeMode: Settings.instance.themeMode,
         home: const SplashScreen(),
+        // The connection banner sits above every screen.
+        builder: (context, child) => ConnectionBanner(child: child!),
       ),
     );
   }

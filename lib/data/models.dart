@@ -12,6 +12,16 @@ class Track {
       streamUrl = j['stream_url'] ?? '',
       duration = j['duration'] ?? 0,
       isFavorite = j['is_favorite'] ?? false;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'artist': artist,
+    'album': album,
+    'cover_url': coverUrl,
+    'stream_url': streamUrl,
+    'duration': duration,
+  };
 }
 
 class Playlist {

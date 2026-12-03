@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'data/connection.dart';
+
 void showMessage(BuildContext context, Object message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
@@ -116,4 +118,85 @@ class OneLine extends StatelessWidget {
       textAlign: TextAlign.right,
     );
   }
+}
+
+/// Small bar above every screen while the server is unreachable.
+/// It pushes the app down instead of covering it, so app bar buttons stay usable.
+class ConnectionBanner extends StatelessWidget {
+  const ConnectionBanner({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return ValueListenableBuilder<bool>(
+      valueListenable: ServerConnection.instance.online,
+      builder: (context, online, _) {
+        if (online) return child;
+        return Column(
+          children: [
+            Material(
+              color: colors.errorContainer,
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Row(
+                    children: [
+                      SizedBox.square(
+                        dimension: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: colors.onErrorContainer),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        'ارتباط با سرور قطع شده، در حال تلاش دوباره...',
+                        style: TextStyle(color: colors.onErrorContainer, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            // The banner already covers the status bar, so the screen below doesn't need that space.
+            Expanded(
+              child: MediaQuery.removePadding(context: context, removeTop: true, child: child),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Calls [onReconnect] when the server becomes reachable again, so error screens reload by themselves.
+class RetryOnReconnect extends StatefulWidget {
+  const RetryOnReconnect({super.key, required this.onReconnect, required this.child});
+  final VoidCallback onReconnect;
+  final Widget child;
+
+  @override
+  State<RetryOnReconnect> createState() => _RetryOnReconnectState();
+}
+
+class _RetryOnReconnectState extends State<RetryOnReconnect> {
+  final _online = ServerConnection.instance.online;
+
+  void _changed() {
+    if (_online.value) widget.onReconnect();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _online.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    _online.removeListener(_changed);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
