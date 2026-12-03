@@ -14,6 +14,8 @@ class Player {
   Player._() {
     audio.currentIndexStream.listen((i) {
       if (i == null || i >= _queue.length) return;
+      // The index is re-emitted on buffering changes; only react to a new track.
+      if (_queue[i].id == current.value?.id) return;
       current.value = _queue[i];
       Api.instance.probeStream(_queue[i]);
     });
