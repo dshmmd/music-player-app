@@ -74,3 +74,5 @@ lib/
 | `local_auth` | fingerprint / face login |
 | `device_info_plus` | emulator and build-tag checks |
 | `flutter_localizations` | Persian locale and RTL |
+
+Font: [Vazirmatn](https://github.com/rastikerdar/vazirmatn) (SIL Open Font License), bundled in `assets/fonts`.
